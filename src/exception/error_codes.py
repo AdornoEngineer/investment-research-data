@@ -15,3 +15,4 @@ class ErrorCodes(Enum):
     FUTURE_DATE:str = "VAL_0003"
     RNG_NOT_SUPPORTED = "VAL_0004"
     MAX_DATE = "VAL_0005"
+    DATE_LSTN = "VAL_0006"

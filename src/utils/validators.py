@@ -12,6 +12,7 @@ from re import Match
 from exception.handler import ExceptionHandler
 from context.context_manager import context_collector
 from exception.error_codes import ErrorCodes
+from utils.transformers import date_to_standard
 
 def validate_full_date_format(input_date:str) -> Match:
     
@@ -20,12 +21,6 @@ def validate_full_date_format(input_date:str) -> Match:
 def validate_month_date_format(input_date:str) -> Match:
 
     return re.fullmatch(r"[0-9]{2}[/\\|-][0-9]{4}", str(input_date))
-
-def date_to_standard(input_date:str) -> str:
-    
-    result:str = re.sub(r"[\\|\-]", "/", input_date)
-    
-    return result
 
 def validate_date_existence(input_date:str) -> bool:
 
@@ -67,10 +62,13 @@ def validate_max_range(start_date:str, end_date:str, max_y:int = 10, max_m:int =
 
     return False
 
-def redefine_date_last_y(input_date:str) -> str:
+def validate_date_less_than_target(input_date:datetime, target_date:datetime) -> bool:
+    """"""
     
-    LAST_YEAR:str = str(date.today().year - 1)
-    return input_date if input_date is not None else f"01/01/{LAST_YEAR}"
+    if input_date < target_date:
+        return True
+    
+    return False
 
 def full_date_map(start_date:str, end_date:str) -> list:
     """
@@ -122,9 +120,16 @@ def full_date_map(start_date:str, end_date:str) -> list:
             
     if not flag:
         result:bool = validate_max_range(input_dates[0], input_dates[1])
-        
+
         if result:
             handler.set_error(ErrorCodes.MAX_DATE)
+            flag = True
+    
+    if not flag:
+        result:bool = validate_date_less_than_target(datetime.strptime(input_dates[0], "%d/%m/%Y"), datetime(year = 1986, month = 6, day = 4))
+        
+        if result:
+            handler.set_error(ErrorCodes.DATE_LSTN)
             flag = True
             
     if not flag and not fd_date_flag:
@@ -137,8 +142,9 @@ def month_year_date_map(start_date:str, end_date:str) -> list:
     inputs = ["start_date", "end_date"]
     handler:ExceptionHandler = context_collector.get()
     flag:bool = False
-    fd_date_flag:bool = False
+    fd_date_flag = False
     input_dates:list = [start_date, end_date]
+    masked_input_dates = []
     
     for pos, input_date in enumerate(input_dates):
         
@@ -151,7 +157,6 @@ def month_year_date_map(start_date:str, end_date:str) -> list:
         
         result: Match | None = validate_month_date_format(input_date)
         if result is None:
-            
             handler.set_error(ErrorCodes.INVALID_FORMAT, inputs[pos])
             flag = True
             continue
@@ -159,4 +164,42 @@ def month_year_date_map(start_date:str, end_date:str) -> list:
         input_date = date_to_standard(input_date)
         input_dates[pos] = input_date
         
-        print(input_dates)
+        masked_input_date:str = "01/" + input_date
+        masked_input_dates.append(masked_input_date)
+        result:bool = validate_date_existence(masked_input_date)
+        if not result:
+            handler.set_error(ErrorCodes.NONEXISTENT_DATE, inputs[pos])
+            flag = True
+            continue
+        
+        if not flag:
+            result:bool = validate_future_date(masked_input_date)
+            if result:
+                handler.set_error(ErrorCodes.FUTURE_DATE, inputs[pos])
+                fd_date_flag = True
+           
+    if not flag:
+        result:bool = validate_date_greater_than(*masked_input_dates)
+
+        if result:
+            handler.set_error(ErrorCodes.DATE_GRTN)
+            flag = True
+            
+    if not flag:
+        result:bool = validate_max_range(masked_input_dates[0], masked_input_dates[1], max_y=date.today().year - 1979)
+            
+        if result:
+            handler.set_error(ErrorCodes.MAX_DATE)
+            flag = True
+    
+    if not flag:
+        result:bool = validate_date_less_than_target(datetime.strptime(masked_input_dates[0], "%d/%m/%Y"), datetime(year = 1979, month = 12, day = 1))
+
+        if result:
+            handler.set_error(ErrorCodes.DATE_LSTN)
+            flag = True
+            
+    if not flag and not fd_date_flag:
+        return input_dates
+
+    return []
