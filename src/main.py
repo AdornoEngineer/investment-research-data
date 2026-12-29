@@ -9,7 +9,7 @@ from client.communicator import Communicator
 from exception.handler import ExceptionHandler
 from context.context_manager import context_collector
 
-"""
+
 ##To delete:
 from datetime import datetime, date, time, timedelta
 from decimal import Decimal
@@ -23,7 +23,11 @@ class CustomDate:
     def __str__(self):
         return "12/1979"
 
-test_cases = [
+#=====================================
+#               SELIC                 
+#=====================================
+
+"""test_cases = [
         # (Descrição, Data inicial, Data final, Deve ser válido?)
 
         # 1. Intervalos válidos
@@ -184,10 +188,14 @@ def run_tests():
 
     print(f"\nReport saved to: {report_path}")
 
-run_tests()"""
+run_tests()
+"""
 
-"""  
-test_cases = [
+#=====================================
+#                IPCA                 
+#=====================================
+
+"""test_cases = [
     # (Descrição, Data inicial, Data final, Deve ser válido?)
 
     # 1. Intervalos válidos
@@ -465,19 +473,336 @@ def run_tests():
 
     print(f"\nReport saved to: {report_path}")
 
-run_tests()
-"""
+run_tests()"""
 
-"""
-if __name__ == "__main__":
-    
+#=====================================
+#            EXCHANGE RATE            
+#=====================================
+
+"""test_cases = [
+    # (Descrição, Data inicial, Data final, Deve ser válido?)
+
+    # 1. Intervalos válidos
+    ("Intervalo de 1 dia", "01/07/1994", "02/07/1994", True),
+    ("Intervalo de 7 dias", "01/07/2020", "08/07/2020", True),
+    ("Intervalo de 1 mês", "01/07/2020", "01/08/2020", True),
+    ("Intervalo de 6 meses", "01/01/2020", "01/07/2020", True),
+    ("Intervalo de 1 ano", "01/01/2020", "01/01/2021", True),
+    ("Intervalo de 5 anos", "01/01/2015", "01/01/2020", True),
+    ("Intervalo de 10 anos", "01/01/2010", "01/01/2020", True),
+    ("Intervalo de 20 anos", "01/01/2000", "01/01/2020", True),
+    ("Intervalo de 30 anos", "01/07/1994", "01/07/2024", True),
+    ("Intervalo completo", "01/07/1994", "29/12/2026", True),
+    ("Espaços extras", "   01/07/1994   ", " 29/12/2026 ", True),
+
+    # 2. Limites do período disponível
+    ("Primeiro dia disponível", "01/07/1994", "01/07/1994", True),
+    ("Último dia disponível", "29/12/2026", "29/12/2026", True),
+    ("Um dia antes do início", "30/06/1994", "29/12/2026", False),
+    ("Um mês antes do início", "01/06/1994", "29/12/2026", False),
+    ("Um ano antes do início", "01/07/1993", "29/12/2026", False),
+    ("Um dia após o fim", "01/07/1994", "30/12/2026", False),
+    ("Um mês após o fim", "01/07/1994", "29/01/2027", False),
+    ("Um ano após o fim", "01/07/1994", "29/12/2027", False),
+    ("Ambas antes do início", "01/01/1990", "01/01/1992", False),
+    ("Ambas após o fim", "01/01/2027", "31/12/2027", False),
+
+    # 3. Transições de ano e anos bissextos
+    ("Dezembro para janeiro", "31/12/2020", "01/01/2021", True),
+    ("Janeiro para dezembro", "01/01/2020", "31/12/2020", True),
+    ("Transição 1994-1995", "31/12/1994", "01/01/1995", True),
+    ("Transição 1999-2000", "31/12/1999", "01/01/2000", True),
+    ("Transição 2025-2026", "31/12/2025", "01/01/2026", True),
+    ("Fevereiro bissexto", "28/02/2020", "29/02/2020", True),
+    ("Fevereiro não bissexto", "28/02/2021", "01/03/2021", True),
+    ("Dia bissexto isolado", "29/02/2020", "29/02/2020", True),
+    ("Ano 2000 bissexto", "29/02/2000", "01/03/2000", True),
+    ("Ano 2100 não bissexto", "29/02/2100", "01/03/2100", False),
+
+    # 4. Valores ausentes
+    ("Data inicial vazia", "", "29/12/2026", False),
+    ("Data final vazia", "01/07/1994", "", False),
+    ("Ambas vazias", "", "", False),
+    ("Data inicial None", None, "29/12/2026", True),
+    ("Data final None", "01/07/1994", None, True),
+    ("Ambas None", None, None, True),
+
+    # 5. Tipos numéricos
+    ("Inteiro positivo", 1071994, "29/12/2026", False),
+    ("Inteiro negativo", -1071994, "29/12/2026", False),
+    ("Inteiro zero", 0, "29/12/2026", False),
+    ("Float positivo", 1.071994, "29/12/2026", False),
+    ("Float negativo", -1.071994, "29/12/2026", False),
+    ("Float zero", 0.0, "29/12/2026", False),
+    ("Float infinito", float("inf"), "29/12/2026", False),
+    ("Float negativo infinito", float("-inf"), "29/12/2026", False),
+    ("Float NaN", float("nan"), "29/12/2026", False),
+    ("Número complexo", 1 + 71994j, "29/12/2026", False),
+
+    # 6. Tipos booleanos
+    ("Booleano True", True, "29/12/2026", False),
+    ("Booleano False", False, "29/12/2026", False),
+    ("Booleano na data final", "01/07/1994", True, False),
+
+    # 7. Coleções
+    ("Lista", ["01/07/1994"], "29/12/2026", False),
+    ("Lista vazia", [], "29/12/2026", False),
+    ("Tupla", ("01/07/1994",), "29/12/2026", False),
+    ("Tupla vazia", (), "29/12/2026", False),
+    ("Dicionário", {"date": "01/07/1994"}, "29/12/2026", False),
+    ("Dicionário vazio", {}, "29/12/2026", False),
+    ("Set", {"01/07/1994"}, "29/12/2026", False),
+    ("Set vazio", set(), "29/12/2026", False),
+    ("FrozenSet", frozenset({"01/07/1994"}), "29/12/2026", False),
+    ("Range", range(12), "29/12/2026", False),
+
+    # 8. Tipos binários
+    ("Bytes", b"01/07/1994", "29/12/2026", False),
+    ("Bytearray", bytearray(b"01/07/1994"), "29/12/2026", False),
+    ("Memoryview", memoryview(b"01/07/1994"), "29/12/2026", False),
+
+    # 9. Objetos de data e hora
+    ("Datetime", datetime(1994, 7, 1), "29/12/2026", False),
+    ("Date", date(1994, 7, 1), "29/12/2026", False),
+    ("Time", time(12, 30), "29/12/2026", False),
+    ("Timedelta", timedelta(days=30), "29/12/2026", False),
+
+    # 10. Outros tipos
+    ("Objeto genérico", object(), "29/12/2026", False),
+    ("Ellipsis", Ellipsis, "29/12/2026", False),
+    ("NotImplemented", NotImplemented, "29/12/2026", False),
+    ("Função lambda", lambda: "01/07/1994", "29/12/2026", False),
+    ("Gerador", (x for x in range(3)), "29/12/2026", False),
+
+    # 11. Tipos numéricos especiais
+    ("Decimal", Decimal("1.071994"), "29/12/2026", False),
+    ("Fraction", Fraction(1, 71994), "29/12/2026", False),
+
+    # 12. Tipos em posições diferentes e objetos personalizados
+    ("String válida na inicial", "01/07/1994", "29/12/2026", True),
+    ("String válida na final", "01/01/2020", "29/12/2026", True),
+    ("Inteiro na data final", "01/07/1994", 29122026, False),
+    ("Lista na data final", "01/07/1994", ["29/12/2026"], False),
+    ("Tipos incorretos em ambas", 1071994, 29122026, False),
+    ("Subclasse de string", CustomString("01/07/1994"), "29/12/2026", True),
+    ("Objeto com __str__", CustomDate(), "29/12/2026", False),
+
+    # 13. Formatos incorretos
+    ("Separador hífen", "01-07-1994", "29/12/2026", True),
+    ("Separador ponto", "01.07.1994", "29/12/2026", False),
+    ("Separador espaço", "01 07 1994", "29/12/2026", False),
+    ("Separador duplo", "01//07//1994", "29/12/2026", False),
+    ("Sem separador", "01071994", "29/12/2026", False),
+    ("Formato YYYY/MM/DD", "1994/07/01", "29/12/2026", False),
+    ("Formato MM/DD/YYYY", "07/01/1994", "29/12/2026", False),
+    ("Dia sem zero", "1/07/1994", "29/12/2026", False),
+    ("Mês sem zero", "01/7/1994", "29/12/2026", False),
+    ("Ano com dois dígitos", "01/07/94", "29/12/2026", False),
+    ("Ano com cinco dígitos", "01/07/01994", "29/12/2026", False),
+    ("Data sem ano", "01/07", "29/12/2026", False),
+    ("Data sem dia", "07/1994", "29/12/2026", False),
+    ("Hora incluída", "01/07/1994 00:00", "29/12/2026", False),
+    ("Separadores misturados", "01-07/1994", "29/12/2026", True),
+
+    # 14. Dias, meses e anos inválidos
+    ("Dia zero", "00/07/1994", "29/12/2026", False),
+    ("Dia 32", "32/07/1994", "29/12/2026", False),
+    ("Dia 99", "99/07/1994", "29/12/2026", False),
+    ("Dia negativo", "-1/07/1994", "29/12/2026", False),
+    ("Mês zero", "01/00/2020", "29/12/2026", False),
+    ("Mês 13", "01/13/2020", "29/12/2026", False),
+    ("Mês 99", "01/99/2020", "29/12/2026", False),
+    ("Mês negativo", "01/-1/2020", "29/12/2026", False),
+    ("Ano zero", "01/01/0000", "29/12/2026", False),
+    ("Ano negativo", "01/01/-2020", "29/12/2026", False),
+    ("Ano alfabético", "01/01/ABCD", "29/12/2026", False),
+    ("Mês alfabético", "01/AB/2020", "29/12/2026", False),
+    ("Dia alfabético", "AB/01/2020", "29/12/2026", False),
+    ("Dia misturado", "0A/01/2020", "29/12/2026", False),
+    ("Mês misturado", "01/0A/2020", "29/12/2026", False),
+    ("Ano misturado", "01/01/20AB", "29/12/2026", False),
+
+    # 15. Validação dos dias de cada mês
+    ("Janeiro dia 31", "31/01/2020", "01/02/2020", True),
+    ("Fevereiro dia 30", "30/02/2020", "01/03/2020", False),
+    ("Fevereiro dia 31", "31/02/2020", "01/03/2020", False),
+    ("Fevereiro 29 não bissexto", "29/02/2021", "01/03/2021", False),
+    ("Fevereiro 29 bissexto", "29/02/2024", "01/03/2024", True),
+    ("Abril dia 30", "30/04/2020", "01/05/2020", True),
+    ("Abril dia 31", "31/04/2020", "01/05/2020", False),
+    ("Junho dia 30", "30/06/2020", "01/07/2020", True),
+    ("Junho dia 31", "31/06/2020", "01/07/2020", False),
+    ("Setembro dia 30", "30/09/2020", "01/10/2020", True),
+    ("Setembro dia 31", "31/09/2020", "01/10/2020", False),
+    ("Novembro dia 30", "30/11/2020", "01/12/2020", True),
+    ("Novembro dia 31", "31/11/2020", "01/12/2020", False),
+    ("Dezembro dia 31", "31/12/2020", "01/01/2021", True),
+
+    # 16. Caracteres especiais e Unicode
+    ("Espaço interno no dia", "0 1/07/1994", "29/12/2026", True),
+    ("Espaço interno no mês", "01/0 7/1994", "29/12/2026", True),
+    ("Espaço interno no ano", "01/07/19 94", "29/12/2026", True),
+    ("Tabulação interna", "01/07/\t1994", "29/12/2026", False),
+    ("Quebra de linha interna", "01/07/\n1994", "29/12/2026", False),
+    ("Caracteres adicionais", "01/07/1994abc", "29/12/2026", False),
+    ("Prefixo adicional", "abc01/07/1994", "29/12/2026", False),
+    ("Caracteres especiais", "@01/07/1994", "29/12/2026", False),
+    ("Emoji", "01/07/1994😀", "29/12/2026", False),
+    ("Dígitos arábicos", "٠١/٠٧/١٩٩٤", "29/12/2026", False),
+    ("Dígitos fullwidth", "０１/０７/１９９４", "29/12/2026", False),
+    ("String com NULL", "01/07/1994\x00", "29/12/2026", False),
+
+    # 17. Intervalos cronologicamente inválidos
+    ("Mesmo mês, dia invertido", "20/07/2020", "10/07/2020", False),
+    ("Mesmo ano, mês invertido", "01/12/2020", "01/01/2020", False),
+    ("Anos invertidos", "01/01/2025", "01/01/2020", False),
+    ("Intervalo invertido de 1 dia", "02/07/2020", "01/07/2020", False),
+    ("Intervalo completo invertido", "29/12/2026", "01/07/1994", False),
+    ("Ano maior com mês menor", "01/01/2021", "31/12/2020", False),
+    ("Datas iguais", "05/07/2020", "05/07/2020", True),
+
+    # 18. Fronteiras do período
+    ("Limite inferior exato", "01/07/1994", "02/07/1994", True),
+    ("Limite superior exato", "28/12/2026", "29/12/2026", True),
+    ("Um dia antes do mínimo", "30/06/1994", "01/07/1994", False),
+    ("Um dia após o máximo", "30/12/2026", "31/12/2026", False),
+    ("Ambos fora do limite inferior", "01/01/1990", "30/06/1994", False),
+    ("Ambos fora do limite superior", "30/12/2026", "31/12/2026", False),
+    ("Intervalo ultrapassa ambos limites", "30/06/1994", "30/12/2026", False),
+
+    # 19. Strings vazias e espaços
+    ("Somente espaços", "     ", "29/12/2026", False),
+    ("Somente tabulações", "\t\t", "29/12/2026", False),
+    ("Somente quebras de linha", "\n\n", "29/12/2026", False),
+    ("Espaços nas duas datas", "   ", "   ", False),
+    ("Espaço entre dia e separador", "01 /07/1994", "29/12/2026", True),
+    ("Espaço entre separador e mês", "01/ 07/1994", "29/12/2026", True),
+    ("Espaço entre mês e separador", "01/07 /1994", "29/12/2026", True),
+    ("Espaço entre separador e ano", "01/07/ 1994", "29/12/2026", True),
+
+    # 20. Entradas excessivamente longas
+    ("String de 100 caracteres", "1" * 100, "29/12/2026", False),
+    ("String de 1000 caracteres", "1" * 1000, "29/12/2026", False),
+    ("Ano com 100 dígitos", "01/07/" + "1" * 100, "29/12/2026", False),
+    ("Mês com 100 dígitos", "01/" + "1" * 100 + "/2020", "29/12/2026", False),
+    ("Dia com 100 dígitos", "1" * 100 + "/07/2020", "29/12/2026", False),
+    ("Data válida com sufixo longo", "01/07/1994" + "A" * 1000, "29/12/2026", False),
+
+    # 21. Interpretação incorreta
+    ("Data com sinal positivo", "+01/07/1994", "29/12/2026", False),
+    ("Ano com sinal positivo", "01/07/+1994", "29/12/2026", False),
+    ("Dia decimal", "01.0/07/1994", "29/12/2026", False),
+    ("Mês decimal", "01/07.0/1994", "29/12/2026", False),
+    ("Ano decimal", "01/07/1994.0", "29/12/2026", False),
+    ("Notação científica", "01/07/1.994e3", "29/12/2026", False),
+    ("Data com aspas", '"01/07/1994"', "29/12/2026", False),
+    ("Data com colchetes", "[01/07/1994]", "29/12/2026", False),
+    ("Duas datas concatenadas", "01/07/199402/07/1994", "29/12/2026", False),
+    ("Data duplicada", "01/07/1994/01/07/1994", "29/12/2026", False),
+]
+
+def run_tests():
+    passed = 0
+    failed = 0
+    report = []
+
+    def write_line(message=""):
+        print(message)
+        report.append(message)
+
+    write_line("=" * 80)
+    write_line("EXCHANGE RATE - AUTOMATED TEST REPORT")
+    write_line("=" * 80)
+    write_line(f"Execution date: {datetime.now():%d/%m/%Y %H:%M:%S}")
+    write_line(f"Total test cases: {len(test_cases)}")
+    write_line()
+
+    for index, (description, start_date, end_date, expected_valid) in enumerate(
+        test_cases, start=1
+    ):
+        handler = ExceptionHandler()
+        token = context_collector.set(handler)
+
+        exception = None
+        result = None
+        errors = []
+
+        try:
+            communicator = Communicator()
+            result = communicator.get_exchange_rate(start_date, end_date)
+            errors = handler.get_errors()
+
+        except Exception as error:
+            exception = error
+            errors = handler.get_errors()
+
+        finally:
+            context_collector.reset(token)
+
+        actual_valid = len(errors) == 0 and exception is None
+
+        success = (
+            actual_valid == expected_valid
+            and exception is None
+        )
+
+        if success:
+            passed += 1
+        else:
+            failed += 1
+
+        status = "PASS" if success else "FAIL"
+
+        write_line("-" * 80)
+        write_line(f"TEST CASE #{index:02d} - {description}")
+        write_line("-" * 80)
+        write_line(f"Status          : {status}")
+        write_line(f"Start date      : {start_date!r}")
+        write_line(f"End date        : {end_date!r}")
+        write_line(f"Expected result : {'VALID' if expected_valid else 'INVALID'}")
+        write_line(f"Actual result   : {'VALID' if actual_valid else 'INVALID'}")
+        write_line(f"Errors          : {errors!r}")
+        write_line(f"Result type     : {type(result).__name__}")
+
+        if exception:
+            write_line(
+                f"Exception       : "
+                f"{type(exception).__name__}: {exception}"
+            )
+        else:
+            write_line("Exception       : None")
+
+        write_line()
+
+    # Final summary
+    write_line("=" * 80)
+    write_line("TEST EXECUTION SUMMARY")
+    write_line("=" * 80)
+    write_line(f"Total tests : {len(test_cases)}")
+    write_line(f"Passed      : {passed}")
+    write_line(f"Failed      : {failed}")
+    write_line(f"Success rate: {passed / len(test_cases) * 100:.2f}%")
+    write_line("=" * 80)
+
+    # Save report in the same directory as this Python script
+    report_path = (
+        Path(__file__).resolve().parent
+        / "exchange_rate_test_report.txt"
+    )
+
+    report_path.write_text(
+        "\n".join(report) + "\n",
+        encoding="utf-8"
+    )
+
+    print(f"\nReport saved to: {report_path}")
+
+
+run_tests()"""
+
+"""if __name__ == "__main__":
     handler = ExceptionHandler()
     token = context_collector.set(handler)
-    classe = Communicator()
+    classe = Communicator()    
     
-    classe.get_ipca("12/1979", "08/2026")
-    origin_path: str = "https://servicodados.ibge.gov.br/api/v3/agregados"
-    pass
-"""
-## Add a validation for the exchange rate on which the range informed by the user should be greater than 07/01/1985 01/07/1994 (Because of the Brazilian currency before the "Plano Real" period).
-## Some information could be missing after 07/01/1985 and before the respective date. 
+    pass"""

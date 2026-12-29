@@ -4,12 +4,12 @@
 
 from pathlib import Path
 from datetime import date
+from datetime import datetime
 
 import requests
 from requests import Response
-from re import Match
 
-from utils.validators import full_date_map, month_year_date_map
+from utils.classes import DateMapping
 from utils.transformers import date_to_year_month, redefine_date_last_y
 from utils.generators import generate_ipca_range
 from exception.handler import ExceptionHandler
@@ -17,6 +17,8 @@ from context.context_manager import context_collector
 from exception.error_codes import ErrorCodes
 
 class Communicator:
+    
+    date_map = DateMapping()
     
     def __int__(self) -> None:
         pass
@@ -29,7 +31,10 @@ class Communicator:
         
         start_date = redefine_date_last_y(start_date)
         end_date = redefine_date_last_y(end_date)
-        input_dates:list = full_date_map(start_date, end_date)
+        self.date_map.to_full_date_format()
+        self.date_map.FALSE_max_range_bypass()
+        
+        input_dates:list = self.date_map.date_mapping(start_date, end_date, mxr_y=10, dltt_date=datetime(year = 1986, month = 6, day = 4))
             
         if input_dates:
             
@@ -37,14 +42,15 @@ class Communicator:
             #response:Response = requests.get(source_path, timeout=30)
             #Path("file.csv").write_bytes(response.content)
             return True
-        
-        return False
     
     def get_ipca(self, start_date:str = None, end_date:str = None) -> bool:
         
         start_date = redefine_date_last_y(start_date)
         end_date = redefine_date_last_y(end_date)
-        input_dates:list = month_year_date_map(start_date, end_date)
+        self.date_map.to_month_date_format()
+        self.date_map.TRUE_max_range_bypass()
+        
+        input_dates:list = self.date_map.date_mapping(start_date, end_date, datetime(year = 1979, month = 12, day = 1))
         
         if input_dates:
             
@@ -57,23 +63,17 @@ class Communicator:
             #source_path:str = f"https://servicodados.ibge.gov.br/api/v3/agregados/1737/periodos/{result}/variaveis/63?localidades=N1[all]"
             #response:Response = requests.get(source_path)
             return True
-        
-        return False
-
-    ###=====
-    ### Functionality below under testing and without validation restuls.
-    ###=====
     
     def get_exchange_rate(self, start_date:str = None, end_date:str = None) -> bool:
         start_date = redefine_date_last_y(start_date)
         end_date = redefine_date_last_y(end_date)
-        input_dates:list = full_date_map(start_date, end_date)
+        self.date_map.to_full_date_format()
+        self.date_map.TRUE_max_range_bypass()
+        
+        input_dates:list = self.date_map.date_mapping(start_date, end_date, datetime(year = 1994, month = 7, day = 1))
         
         if input_dates:
                     
-            source_path:str = f"https://olinda.bcnet.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarPeriodo(dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@dataInicial='01-01-2026'&@dataFinalCotacao='12-31-2026'&$format=json&$select=cotacaoCompra,cotacaoVenda,dataHoraCotacao"
-            response:Response = requests.get(source_path, timeout=30)
-            Path("file.csv").write_bytes(response.content)
+            #source_path:str = f"https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarPeriodo(dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@dataInicial='{input_dates[0]}'&@dataFinalCotacao='{input_dates[1]}'&$format=json&$select=cotacaoCompra,cotacaoVenda,dataHoraCotacao"
+            #response:Response = requests.get(source_path, timeout=30)
             return True
-
-    ##EXAMPLE URL: https://olinda.bcnet.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoDolarPeriodo(dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@dataInicial='01-01-2026'&@dataFinalCotacao='12-31-2026'&$format=json&$select=cotacaoCompra,cotacaoVenda,dataHoraCotacao
